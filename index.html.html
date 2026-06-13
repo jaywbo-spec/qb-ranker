@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NFL QB Ranker V2</title>
+
+<style>
+:root {
+  --sky: #87ceeb;
+  --white: #ffffff;
+  --card: rgba(255,255,255,0.16);
+  --card-dark: rgba(0,0,0,0.16);
+  --border: rgba(255,255,255,0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: var(--sky);
+  color: var(--white);
+}
+
+.container {
+  max-width: 1150px;
+  margin: auto;
+}
+
+h1, h2 {
+  margin-top: 0;
+}
+
+.card {
+  background: var(--card-dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+}
+
+input, select, button, textarea {
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 15px;
+}
+
+input, select, textarea {
+  background: rgba(255,255,255,0.92);
+  color: #111827;
+}
+
+button {
+  background: white;
+  color: #0f172a;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.button-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .button-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rank-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.rank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 18px;
+}
+
+.score {
+  font-weight: bold;
+  font-size: 20px;
+}
+
+.details {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.22);
+}
+
+@media (max-width: 760px) {
+  .detail-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.muted {
+  opacity: 0.88;
+  font-size: 14px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  margin: 6px 6px 0 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.25);
+  font-size: 13px;
+}
+
+.notice {
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+textarea {
+  min-height: 160px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h1>NFL QB Ranker V2</h1>
+  <p class="muted">Top 20 QB ranking tool. Each person’s rankings save only in their own browser.</p>
+
+  <div class="card">
+    <h2 id="formTitle">Add QB</h2>
+    <p class="notice" id="countText">QBs Ranked: 0 / 20</p>
+
+    <div class="grid">
+      <div>
+        <label>QB Name</label>
+        <input id="name" placeholder="Patrick Mahomes" />
+      </div>
+
+      <div>
+        <label>Context Badge</label>
+        <select id="badge">
+          <option value="">None</option>
+          <option value="No Playoff Sample">No Playoff Sample</option>
+          <option value="Limited NFL Sample">Limited NFL Sample</option>
+          <option value="Injury-Impacted Sample">Injury-Impacted Sample</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Playoff Performance</label>
+        <select id="playoff"></select>
+      </div>
+
+      <div>
+        <label>Consistency</label>
+        <select id="consistency"></select>
+      </div>
+
+      <div>
+        <label>Clutch Performance</label>
+        <select id="clutch"></select>
+      </div>
+
+      <div>
+        <label>Regular Season Performance</label>
+        <select id="regular"></select>
+      </div>
+
+      <div>
+        <label>Eye Test</label>
+        <select id="eye"></select>
+      </div>
+
+      <div>
+        <label>Playmaking Ability</label>
+        <select id="playmaking"></select>
+      </div>
+
+      <div>
+        <label>Arm Talent</label>
+        <select id="arm"></select>
+      </div>
+
+      <div>
+        <label>Availability</label>
+        <select id="availability"></select>
+      </div>
+
+      <div>
+        <label>Turnover Avoidance</label>
+        <select id="turnovers"></select>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button onclick="saveQB()">Save QB</button>
+      <button onclick="resetForm()">Reset Form</button>
+      <button onclick="clearAll()">Clear All Rankings</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Search</h2>
+    <input id="search" placeholder="Search QB..." oninput="render()" />
+  </div>
+
+  <div class="card">
+    <h2>Rankings</h2>
+    <div id="rankings"></div>
+  </div>
+
+  <div class="card">
+    <h2>Weight Settings</h2>
+    <p class="muted">Weights should add up to 100. Scores automatically recalculate after saving weights.</p>
+    <div class="grid" id="weightSettings"></div>
+    <button onclick="saveWeights()">Save Weights & Recalculate</button>
+    <button onclick="resetWeights()">Reset Default Weights</button>
+    <p id="weightTotal" class="notice"></p>
+  </div>
+
+  <div class="card">
+    <h2>Export Rankings</h2>
+    <button onclick="exportRankings()">Generate Copy Text</button>
+    <textarea id="exportBox" readonly></textarea>
+  </div>
+
+</div>
+
+<script>
+const MAX_QBS = 20;
+
+const defaultWeights = {
+  playoff: 18,
+  consistency: 15,
+  clutch: 15,
+  regular: 12,
+  eye: 15,
+  playmaking: 10,
+  arm: 7,
+  availability: 5,
+  turnovers: 3
+};
+
+const labels = {
+  playoff: "Playoff Performance",
+  consistency: "Consistency",
+  clutch: "Clutch Performance",
+  regular: "Regular Season Performance",
+  eye: "Eye Test",
+  playmaking: "Playmaking Ability",
+  arm: "Arm Talent",
+  availability: "Availability",
+  turnovers: "Turnover Avoidance"
+};
+
+let weights = JSON.parse(localStorage.getItem("qbWeightsV2NoCompare")) || defaultWeights;
+let qbs = JSON.parse(localStorage.getItem("qbRankingsV2NoCompare")) || [];
+let editingName = null;
+
+function makeOptions() {
+  const scoreIds = Object.keys(defaultWeights);
+
+  scoreIds.forEach(id => {
+    const select = document.getElementById(id);
+    select.innerHTML = "";
+
+    if (id === "playoff") {
+      const na = document.createElement("option");
+      na.value = "NA";
+      na.textContent = "N/A - No Playoff Sample";
+      select.appendChild(na);
+    }
+
+    for (let i = 0; i <= 10; i += 0.5) {
+      const option = document.createElement("option");
+      option.value = i.toFixed(1);
+      option.textContent = i % 1 === 0 ? String(i) : i.toFixed(1);
+      select.appendChild(option);
+    }
+
+    select.value = "5.0";
+  });
+}
+
+function capName(name) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+}
+
+function calcScore(qb) {
+  let earned = 0;
+  let availableWeight = 0;
+
+  for (const key in weights) {
+    const val = qb[key];
+
+    if (val === "NA") continue;
+
+    const weight = Number(weights[key]);
+    earned += (Number(val) / 10) * weight;
+    availableWeight += weight;
+  }
+
+  if (availableWeight === 0) return 0;
+
+  return Math.round((earned / availableWeight) * 1000) / 10;
+}
+
+function contribution(qb, key) {
+  if (qb[key] === "NA") return "N/A";
+  return (((Number(qb[key]) / 10) * Number(weights[key])).toFixed(1));
+}
+
+function saveLocal() {
+  localStorage.setItem("qbRankingsV2NoCompare", JSON.stringify(qbs));
+  localStorage.setItem("qbWeightsV2NoCompare", JSON.stringify(weights));
+}
+
+function saveQB() {
+  if (qbs.length >= MAX_QBS && !editingName) {
+    alert("You already have 20 QBs ranked.");
+    return;
+  }
+
+  const name = capName(document.getElementById("name").value.trim());
+  if (!name) {
+    alert("Enter a QB name.");
+    return;
+  }
+
+  const qb = { name };
+
+  for (const key in defaultWeights) {
+    qb[key] = document.getElementById(key).value;
+  }
+
+  qb.badge = document.getElementById("badge").value;
+
+  if (qb.playoff === "NA" && !qb.badge) {
+    qb.badge = "No Playoff Sample";
+  }
+
+  qb.score = calcScore(qb);
+
+  const searchName = editingName || name;
+  const existingIndex = qbs.findIndex(x => x.name.toLowerCase() === searchName.toLowerCase());
+  const oldRank = existingIndex >= 0 ? existingIndex + 1 : null;
+
+  if (existingIndex >= 0) {
+    qbs[existingIndex] = qb;
+  } else {
+    const duplicate = qbs.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (duplicate) {
+      alert("That QB already exists. Click Edit on that QB to update them.");
+      return;
+    }
+
+    qbs.push(qb);
+  }
+
+  sortQBs();
+
+  const newRank = qbs.findIndex(x => x.name.toLowerCase() === name.toLowerCase()) + 1;
+
+  if (oldRank && oldRank !== newRank) {
+    alert(`${name} moved from #${oldRank} to #${newRank}.`);
+  }
+
+  saveLocal();
+  resetForm();
+  render();
+}
+
+function sortQBs() {
+  qbs.forEach(q => q.score = calcScore(q));
+  qbs.sort((a,b) => b.score - a.score);
+}
+
+function editQB(name) {
+  const qb = qbs.find(q => q.name === name);
+  if (!qb) return;
+
+  editingName = qb.name;
+  document.getElementById("formTitle").textContent = "Edit QB";
+  document.getElementById("name").value = qb.name;
+  document.getElementById("badge").value = qb.badge || "";
+
+  for (const key in defaultWeights) {
+    document.getElementById(key).value = qb[key];
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function deleteQB(name) {
+  if (!confirm(`Delete ${name}?`)) return;
+  qbs = qbs.filter(q => q.name !== name);
+  saveLocal();
+  render();
+}
+
+function resetForm() {
+  editingName = null;
+  document.getElementById("formTitle").textContent = "Add QB";
+  document.getElementById("name").value = "";
+  document.getElementById("badge").value = "";
+
+  for (const key in defaultWeights) {
+    document.getElementById(key).value = "5.0";
+  }
+}
+
+function clearAll() {
+  if (!confirm("Delete all rankings?")) return;
+  qbs = [];
+  saveLocal();
+  render();
+}
+
+function toggleDetails(index) {
+  const detail = document.getElementById(`details-${index}`);
+  detail.style.display = detail.style.display === "block" ? "none" : "block";
+}
+
+function render() {
+  sortQBs();
+
+  document.getElementById("countText").textContent = `QBs Ranked: ${qbs.length} / ${MAX_QBS}`;
+
+  const search = document.getElementById("search").value.toLowerCase();
+  const rankings = document.getElementById("rankings");
+
+  const filtered = qbs.filter(q => q.name.toLowerCase().includes(search));
+
+  if (filtered.length === 0) {
+    rankings.innerHTML = "<p>No QBs added yet.</p>";
+  } else {
+    rankings.innerHTML = filtered.map(q => {
+      const realRank = qbs.findIndex(x => x.name === q.name) + 1;
+      const safeName = q.name.replace(/'/g, "\\'");
+      const badges = q.badge ? `<span class="badge">${q.badge}</span>` : "";
+      const normalized = q.playoff === "NA" ? `<span class="badge">Score normalized without playoff weight</span>` : "";
+
+      return `
+        <div class="rank-item">
+          <div class="rank-top">
+            <strong>#${realRank} ${q.name}</strong>
+            <span class="score">${q.score}</span>
+          </div>
+
+          <div>${badges}${normalized}</div>
+
+          <div class="button-row">
+            <button onclick="toggleDetails(${realRank})">View Details</button>
+            <button onclick="editQB('${safeName}')">Edit</button>
+            <button onclick="deleteQB('${safeName}')">Delete</button>
+          </div>
+
+          <div class="details" id="details-${realRank}">
+            <div class="detail-row"><strong>Category</strong><strong>Rating</strong><strong>Weight</strong><strong>Contribution</strong></div>
+            ${Object.keys(weights).map(key => `
+              <div class="detail-row">
+                <div>${labels[key]}</div>
+                <div>${q[key]}</div>
+                <div>${weights[key]}%</div>
+                <div>${contribution(q, key)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderWeightSettings();
+  saveLocal();
+}
+
+function renderWeightSettings() {
+  const box = document.getElementById("weightSettings");
+
+  box.innerHTML = Object.keys(weights).map(key => `
+    <div>
+      <label>${labels[key]}</label>
+      <input id="weight-${key}" type="number" min="0" max="100" step="1" value="${weights[key]}">
+    </div>
+  `).join("");
+
+  const total = Object.values(weights).reduce((sum, val) => sum + Number(val), 0);
+  document.getElementById("weightTotal").textContent = `Current Weight Total: ${total}`;
+}
+
+function saveWeights() {
+  let newWeights = {};
+  let total = 0;
+
+  for (const key in weights) {
+    const val = Number(document.getElementById(`weight-${key}`).value);
+    newWeights[key] = val;
+    total += val;
+  }
+
+  if (total !== 100) {
+    alert(`Weights must add up to 100. Current total is ${total}.`);
+    return;
+  }
+
+  weights = newWeights;
+  sortQBs();
+  saveLocal();
+  render();
+}
+
+function resetWeights() {
+  weights = {...defaultWeights};
+  sortQBs();
+  saveLocal();
+  render();
+}
+
+function exportRankings() {
+  sortQBs();
+
+  const text = qbs
+    .map((q, i) => `${i + 1}. ${q.name} — ${q.score}${q.badge ? " (" + q.badge + ")" : ""}`)
+    .join("\n");
+
+  document.getElementById("exportBox").value = text;
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+  }
+}
+
+makeOptions();
+render();
+</script>
+</body>
+</html>
